@@ -1,0 +1,35 @@
+From: Microsoft Outlook <postmaster@brandco-mail.example.net>
+To: sender1@send.example.com
+Subject: Undeliverable: Your opening
+Date: Tue, 03 Nov 2026 18:04:00 +0000
+Message-ID: <dsn-m365-1@brandco-mail.example.net>
+X-MS-Exchange-Message-Is-Ndr:
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="MSBOUND"
+
+--MSBOUND
+Content-Type: text/plain; charset=utf-8
+
+Delivery has failed to these recipients or groups:
+
+%RECIPIENT%
+The email address you entered couldn't be found.
+
+Diagnostic information for administrators:
+
+Generating server: brandco-mail.example.net
+
+Remote Server returned '550 5.1.1 RESOLVER.ADR.RecipNotFound; not found'
+
+--MSBOUND
+Content-Type: message/rfc822
+
+Message-ID: %ORIGINAL_ID%
+From: sender1@send.example.com
+To: %RECIPIENT%
+Subject: Your opening
+Content-Type: text/plain; charset=utf-8
+
+Saw that your firm is hiring. Who is covering that work?
+
+--MSBOUND--

@@ -1,0 +1,80 @@
+/* Design direction: Swiss operations console. Ink on warm paper, one blue accent for focus
+   and selection, amber reserved for "paused", red for danger, green for healthy. */
+:root {
+  color-scheme: light;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 2rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius-sm: 2px;
+
+  --color-bg: oklch(97.5% 0.004 85);
+  --color-surface: oklch(99.5% 0.002 85);
+  --color-ink: oklch(21% 0.012 255);
+  --color-ink-muted: oklch(47% 0.012 255);
+  --color-line: oklch(88% 0.006 255);
+  --color-line-strong: oklch(62% 0.01 255);
+  --color-accent: oklch(50% 0.17 258);
+  --color-accent-ink: oklch(99% 0 0);
+  --color-ok: oklch(52% 0.13 150);
+  --color-warn: oklch(76% 0.16 75);
+  --color-warn-ink: oklch(22% 0.03 75);
+  --color-warn-surface: oklch(95% 0.05 85);
+  --color-danger: oklch(55% 0.2 27);
+  --color-danger-surface: oklch(95% 0.03 27);
+
+  --duration-fast: 120ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: oklch(17% 0.01 255);
+    --color-surface: oklch(21% 0.012 255);
+    --color-ink: oklch(93% 0.006 85);
+    --color-ink-muted: oklch(70% 0.01 255);
+    --color-line: oklch(30% 0.012 255);
+    --color-line-strong: oklch(53% 0.014 255);
+    --color-accent: oklch(70% 0.14 258);
+    --color-accent-ink: oklch(17% 0.01 255);
+    --color-ok: oklch(72% 0.14 150);
+    --color-warn: oklch(80% 0.15 80);
+    --color-warn-ink: oklch(22% 0.03 75);
+    --color-warn-surface: oklch(30% 0.06 80);
+    --color-danger: oklch(68% 0.19 27);
+    --color-danger-surface: oklch(28% 0.07 27);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: oklch(17% 0.01 255);
+  --color-surface: oklch(21% 0.012 255);
+  --color-ink: oklch(93% 0.006 85);
+  --color-ink-muted: oklch(70% 0.01 255);
+  --color-line: oklch(30% 0.012 255);
+  --color-line-strong: oklch(53% 0.014 255);
+  --color-accent: oklch(70% 0.14 258);
+  --color-accent-ink: oklch(17% 0.01 255);
+  --color-ok: oklch(72% 0.14 150);
+  --color-warn: oklch(80% 0.15 80);
+  --color-warn-ink: oklch(22% 0.03 75);
+  --color-warn-surface: oklch(30% 0.06 80);
+  --color-danger: oklch(68% 0.19 27);
+  --color-danger-surface: oklch(28% 0.07 27);
+}

@@ -1,0 +1,74 @@
+# nod with Docker: PostgreSQL, the API (which also serves the panel) and the worker.
+#
+#   cp etc/nod.env.example etc/nod.env
+#   docker compose up -d --build
+#   docker compose exec api nod create-admin
+#   docker compose exec api nod demo
+#
+# The panel is published on this machine only (127.0.0.1). Never publish it on a public address:
+# reach it over a private network or an authenticated proxy. See docs/going-live.md.
+name: nod
+
+x-nod: &nod
+  image: nod:local
+  build: .
+  restart: unless-stopped
+  env_file:
+    - etc/nod.env
+  environment:
+    # The database of this compose file. Its login never leaves the compose network.
+    NOD_DATABASE_URL: postgresql+psycopg://nod:nod@db:5432/nod
+    # Inside the container the server listens on every interface, whatever the settings file
+    # says; the port below is published on this machine's loopback address only.
+    NOD_BIND_HOST: 0.0.0.0
+  volumes:
+    - var:/app/var
+    # Your own files named by settings (a cold guide, the mail credentials file, a key file)
+    # go in etc/local/ and are named etc/local/<file> in etc/nod.env.
+    - ./etc/local:/app/etc/local:ro
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nod
+      POSTGRES_PASSWORD: nod
+      POSTGRES_DB: nod
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nod -d nod"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    <<: *nod
+    command: ["serve"]
+    ports:
+      - "127.0.0.1:${NOD_PORT:-8400}:8400"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8400/api/health', timeout=4)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  worker:
+    <<: *nod
+    command: ["worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db:
+  var:

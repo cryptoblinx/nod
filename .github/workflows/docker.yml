@@ -1,0 +1,40 @@
+name: docker
+on:
+  push:
+  pull_request:
+jobs:
+  quickstart:
+    # The README's quickstart, word for word, with the four jobs that put ten drafts in review.
+    runs-on: ubuntu-24.04
+    env:
+      DEMO_ADMIN_PASSWORD: ci-demo-password-123
+    steps:
+      - uses: actions/checkout@v4
+      - name: Settings file from the template
+        run: cp etc/nod.env.example etc/nod.env
+      - name: Build and start
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Admin account and demo data
+        run: |
+          docker compose exec -T -e DEMO_ADMIN_PASSWORD api nod create-admin --password-env DEMO_ADMIN_PASSWORD
+          docker compose exec -T api nod demo
+      - name: The dry-run jobs put ten drafts in review
+        run: |
+          docker compose exec -T api nod run-job take_leads
+          docker compose exec -T api nod run-job find_contacts
+          docker compose exec -T api nod run-job draft | tee draft.json
+          grep -q '"first": 10' draft.json
+          docker compose exec -T api nod run-job review | tee review.json
+          grep -q '"to_review": 10' review.json
+      - name: The panel answers on loopback
+        run: |
+          curl -fsS http://127.0.0.1:8400/api/health
+          curl -fsS -o /dev/null http://127.0.0.1:8400/
+      - name: A second demo run is refused
+        run: |
+          if docker compose exec -T api nod demo; then
+            echo "::error::nod demo ran twice"; exit 1
+          fi
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color

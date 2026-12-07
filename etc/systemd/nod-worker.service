@@ -1,0 +1,44 @@
+# nod worker: heartbeat, contact search, drafting, review, sending, inbox, health.
+# ONE worker only: the spacing between sends counts on a single process. Never copy this unit.
+# Copied to /etc/systemd/system/ by bin/install.sh and bin/update.sh. No secret lives here: the app
+# reads its own settings from /srv/outreach/etc/ (see docs/linux-server.md).
+[Unit]
+Description=nod worker
+Documentation=file:///srv/outreach/docs/linux-server.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=outreach
+Group=outreach
+WorkingDirectory=/srv/outreach
+ExecStart=/srv/outreach/apps/api/.venv/bin/python -m nod.cli worker
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+Environment=PYTHONUTF8=1
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/srv/outreach/var/home
+UMask=0027
+
+# Hardening: the service can write only under var/ and gains no privilege.
+ProtectSystem=strict
+ReadWritePaths=/srv/outreach/var
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

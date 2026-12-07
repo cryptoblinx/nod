@@ -1,0 +1,24 @@
+# Nothing private or generated enters the build context.
+.git
+.github
+docs
+var
+etc/*.env
+**/.env*
+**/*.env
+etc/*.json
+etc/local
+**/node_modules
+**/.venv
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.coverage
+**/htmlcov
+**/coverage
+**/playwright-report
+**/test-results
+apps/api/test
+apps/web/test
+apps/web/e2e

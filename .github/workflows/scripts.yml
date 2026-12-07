@@ -1,0 +1,26 @@
+name: scripts
+on:
+  push:
+  pull_request:
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck the server scripts
+        run: shellcheck -x -P SCRIPTDIR -S style bin/*.sh lib/*.sh
+      - name: Scripts, units and Caddyfile are ASCII with LF endings
+        run: |
+          failed=0
+          for f in bin/*.sh lib/*.sh etc/systemd/*.service etc/caddy/Caddyfile.example; do
+            if LC_ALL=C grep -q -P '[^\x00-\x7F]' "$f"; then echo "::error file=$f::non-ASCII character"; failed=1; fi
+            if grep -q $'\r' "$f"; then echo "::error file=$f::CR line ending"; failed=1; fi
+          done
+          exit $failed
+      - name: Caddyfile example validates (only when a caddy binary is present)
+        run: |
+          if command -v caddy >/dev/null 2>&1; then
+            NOD_PUBLIC_HOST=unsubscribe.example.test caddy validate --config etc/caddy/Caddyfile.example --adapter caddyfile
+          else
+            echo "caddy is not installed on this runner: skipping validation"
+          fi

@@ -1,0 +1,31 @@
+# Secrets — never committed
+.env
+*.env
+
+# Your own files named by settings (credentials, guides)
+etc/local/
+
+# Runtime data (leads, mail, exports, backups, logs)
+var/
+
+# Python (and the uv-managed interpreter and cache a server install keeps in .tools)
+.tools/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.superpowers/
+
+# Author tooling
+.claude/
+logs/
+CLAUDE.md

@@ -1,0 +1,55 @@
+name: e2e
+on:
+  push:
+  pull_request:
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NOD_DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/nod_e2e
+      NOD_COOKIE_SECURE: "false"
+      E2E_ADMIN_PASSWORD: e2e-admin-password-123
+      NOD_DRAFTER: dry_run
+      NOD_CONTACT_PROVIDER: dry_run
+      # Without a verifier no found contact is ever ready, and the search is skipped.
+      NOD_EMAIL_VERIFIER: dry_run
+      NOD_DRYRUN_OUTBOX: ${{ github.workspace }}/var/dryrun-outbox
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Create database
+        run: psql postgresql://postgres:postgres@127.0.0.1:5432/postgres -c "CREATE DATABASE nod_e2e"
+      - name: Prepare API
+        working-directory: apps/api
+        run: |
+          uv sync --frozen
+          uv run nod migrate
+          uv run nod create-admin --password-env E2E_ADMIN_PASSWORD
+      - name: Seed the invented leads
+        run: psql postgresql://postgres:postgres@127.0.0.1:5432/nod_e2e -v ON_ERROR_STOP=1 -f apps/web/e2e/seed-leads.sql
+      - name: Build and test
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report

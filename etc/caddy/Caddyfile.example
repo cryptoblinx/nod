@@ -1,0 +1,42 @@
+# Public host for the unsubscribe page (option A). Install as /etc/caddy/Caddyfile.
+#
+# Caddy gets its own certificate for the name in NOD_PUBLIC_HOST (the unsubscribe subdomain, for
+# example mail.<sending domain>). Set it for the Caddy service, never in this file:
+#     systemctl edit caddy      ->   [Service]
+#                                    Environment=NOD_PUBLIC_HOST=<the subdomain>
+# Only /u/* reaches the API. Every other path on this name is a 404 made here, so the panel and
+# the rest of the API are never exposed. The API checks the Host header too (NOD_PUBLIC_HOST in its
+# own settings), so the original Host MUST reach it unchanged.
+#
+# There is no access log on purpose: the unsubscribe token is part of the path.
+
+{$NOD_PUBLIC_HOST} {
+	handle /u/* {
+		# Rate limit per client address. It needs the third-party module caddy-ratelimit, which a
+		# stock Caddy does not have (build it with xcaddy). With the module present, uncomment this
+		# and add `order rate_limit before basicauth` to a global options block at the top of the
+		# file; check the module's README for the exact syntax of your version:
+		#
+		#	rate_limit {
+		#		zone unsubscribe {
+		#			key    {remote_host}
+		#			events 30
+		#			window 1m
+		#		}
+		#	}
+		#
+		# Without the module the route is still safe to expose: it has no session and no login, and
+		# an unknown token answers 404 without touching anything. The firewall (ufw) is the other
+		# brake; see docs/going-live.md.
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:8400 {
+			header_up Host {host}
+		}
+	}
+
+	handle {
+		respond 404
+	}
+}
