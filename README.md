@@ -11,6 +11,8 @@ nod is a self-hosted cold email desk. For each company on your list it finds the
 
 It is an open-source alternative to hosted tools such as Instantly, for people who want the list, the mailboxes and the sending rules on their own machine. The license is AGPL-3.0.
 
+Website: [cryptoblinx.github.io/nod-site](https://cryptoblinx.github.io/nod-site/). Self-hosting is free; if you would rather have it installed for you, the site has a one-off setup option.
+
 ## What it does
 
 - Imports leads from a CSV or XLSX sheet. One company is one lead, with the reason to write to it (a job posting, a news item).
