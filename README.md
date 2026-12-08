@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img src="docs/assets/banner-light.svg" width="100%" alt="nod: open-source cold email with AI agents that wait for your nod. Your lead list stays on your server, you choose the language model, and the code is open source.">
+  </picture>
+</p>
+
 # nod
 
 nod is a self-hosted cold email desk. For each company on your list it finds the person to write to, drafts a short email, and waits. You read the draft and approve it, and only then does it leave, from your own mailbox, inside a daily cap. It reads the replies, stops writing to anyone who asks, and keeps a record of every step.
@@ -10,6 +17,7 @@ It is an open-source alternative to hosted tools such as Instantly, for people w
 - Finds a contact for each lead: by hand, or from the company's own team page with a language model.
 - Drafts each email from what your campaign offers and the proof you allow. The model can be Anthropic, any OpenAI-compatible server, or Ollama on your machine.
 - Holds every email for your approval. The approval is bound to the exact text: if the text changes, it needs approving again.
+- Lets its agents earn autonomy. After 50 approvals in a row with no correction, nod offers to send that kind of email by itself. You can accept, postpone or decline, and a correction puts it back to asking.
 - Sends through Microsoft 365, Google Workspace or any SMTP server, with a daily cap per mailbox (30 by default), spacing between sends and sending hours per campaign.
 - Reads replies, classifies them, honors opt-outs and keeps a suppression list.
 - Puts a footer with your postal address and an unsubscribe link in every email, and serves the public unsubscribe page.

@@ -2,7 +2,7 @@
 name = "nod"
 version = "0.1.0"
 license = "AGPL-3.0-or-later"
-description = "Self-hosted cold email where a person approves every message"
+description = "Open-source cold email with AI agents that wait for your nod"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic==1.20.0",
